@@ -1,0 +1,164 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart City Command Center</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <div class="topbar__mark">SC</div>
+      <div>
+        <div class="topbar__title">Smart City Command Center</div>
+        <div class="topbar__subtitle">Metropolitan operations console</div>
+        <div class="topbar__subline">Live fleet tracking, route dispatch, and collection forecasting</div>
+      </div>
+    </div>
+    <div class="topbar__status">
+      <div class="live-pulse">
+        <span class="live-pulse__dot"></span>
+        <span id="liveLabel">LIVE SIMULATED FEED</span>
+      </div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <section class="summary-strip" id="summaryStrip">
+      <div class="summary-tile summary-tile--amber">
+        <div class="summary-tile__label">Active Bins</div>
+        <div class="summary-tile__value" id="statTotal">-</div>
+        <div class="summary-tile__foot">citywide inventory</div>
+      </div>
+      <div class="summary-tile summary-tile--green">
+        <div class="summary-tile__label">Collection Routes</div>
+        <div class="summary-tile__value" id="statRoutes">-</div>
+        <div class="summary-tile__foot">scheduled stops</div>
+      </div>
+      <div class="summary-tile summary-tile--yellow">
+        <div class="summary-tile__label">Critical Alerts</div>
+        <div class="summary-tile__value" id="statCritical">-</div>
+        <div class="summary-tile__foot">action required</div>
+      </div>
+      <div class="summary-tile summary-tile--red">
+        <div class="summary-tile__label">Efficiency Score</div>
+        <div class="summary-tile__value" id="statEfficiency">-</div>
+        <div class="summary-tile__foot">operational health</div>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>Alert & Collection Activity Feed</h2>
+      <span class="hint" id="alertsHint">checking every 8s</span>
+    </div>
+    <section class="alerts-rail" id="alertsRail">
+      <div class="empty-state">No active alerts right now.</div>
+    </section>
+
+    <div class="section-heading">
+      <h2>Bin Fleet Status</h2>
+      <span class="hint" id="refreshHint">auto-refresh: 8s</span>
+    </div>
+    <section class="bins-grid" id="binsGrid">
+    </section>
+
+    <div class="section-heading">
+      <h2>Collection Route Optimization</h2>
+      <span class="hint">nearest-neighbor heuristic from depot</span>
+    </div>
+    <section class="panel-row">
+      <div class="panel">
+        <div class="panel__header">
+          <span class="panel__title">Live City Map</span>
+          <span class="panel__meta" id="mapMeta">Leaflet OpenStreetMap live markers</span>
+        </div>
+        <div id="map"></div>
+      </div>
+      <div class="panel">
+        <div class="panel__header">
+          <span class="panel__title">Collection Schedule</span>
+          <button class="btn" id="recalcRouteBtn">Recalculate</button>
+        </div>
+        <div class="route-stats">
+          <div class="route-stat">
+            <div class="route-stat__value" id="routeBinCount">-</div>
+            <div class="route-stat__label">Stops</div>
+          </div>
+          <div class="route-stat">
+            <div class="route-stat__value" id="routeDistance">-</div>
+            <div class="route-stat__label">Distance (km)</div>
+          </div>
+          <div class="route-stat">
+            <div class="route-stat__value" id="routeTime">-</div>
+            <div class="route-stat__label">Est. Time (min)</div>
+          </div>
+        </div>
+        <div class="route-list" id="routeList">
+          <div class="empty-state">No bins currently need collection.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>City Operations Insights</h2>
+      <span class="hint">historical trends last 48h</span>
+    </div>
+    <section class="panel-row">
+      <div class="panel">
+        <div class="panel__header">
+          <span class="panel__title">City-Wide Average Fill Level</span>
+          <span class="panel__meta">hourly average, all bins</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="cityTrendChart"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel__header">
+          <span class="panel__title">Status Distribution</span>
+          <span class="panel__meta">current snapshot</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="statusDonutChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>AI Collection Forecast</h2>
+      <span class="hint">next 6 hours prioritized bins</span>
+    </div>
+    <section class="panel">
+      <div class="predict-grid" id="predictGrid">
+        <div class="empty-state">Gathering collection forecast data...</div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      SMART CITY COMMAND CENTER - DEMO BUILD<br>
+      Sensor data is simulated for this prototype. Architecture is ready for real ultrasonic/load-cell IoT hardware via POST /api/sensor-data
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <button class="modal__close" id="modalClose">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
