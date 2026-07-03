@@ -2,7 +2,7 @@
 
 # Author: Aditya Pandurang Patil
 
-# Project Demo Video: https://drive.google.com/file/d/1Us6i_VSxc4jvhLuuHUiMReR7PtwsuzLZ/view?usp=sharing
+# Project Demo Video[:[ https://drive.google.com/file/d/1Us6i_VSxc4jvhLuuHUiMReR7PtwsuzLZ/view?usp=sharing]
 
 A full-stack IoT-simulated waste management dashboard. Garbage bins across a
 city report fill level and weight; the system raises alerts, charts trends,
